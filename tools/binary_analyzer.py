@@ -1,9 +1,8 @@
 import math
 import struct
 import hashlib
-from pathlib import Path
 from tools.base import ToolRegistry
-from config import WORKSPACE_DIR
+from tools.file_ops import resolve_workspace_path
 
 def compute_entropy(data: bytes) -> float:
     """Calculate Shannon entropy of byte data (0.0 to 8.0). Values > 7.0 typically indicate encryption or compression/packing."""
@@ -18,9 +17,7 @@ def compute_entropy(data: bytes) -> float:
 
 def analyze_binary(file_path: str) -> str:
     """Analyze a binary file (PE Windows .exe/.dll or ELF Linux) to extract architecture, sections, and entropy."""
-    p = Path(file_path)
-    if not p.is_absolute():
-        p = WORKSPACE_DIR / p
+    p = resolve_workspace_path(file_path)
     if not p.exists() or not p.is_file():
         return f"Error: Binary file '{file_path}' not found."
 
@@ -71,9 +68,7 @@ def analyze_binary(file_path: str) -> str:
 
 def extract_strings(file_path: str, min_length: int = 4, max_results: int = 100) -> str:
     """Extract printable ASCII and Unicode strings from a binary file."""
-    p = Path(file_path)
-    if not p.is_absolute():
-        p = WORKSPACE_DIR / p
+    p = resolve_workspace_path(file_path)
     if not p.exists() or not p.is_file():
         return f"Error: File '{file_path}' not found."
 
@@ -107,9 +102,7 @@ def extract_strings(file_path: str, min_length: int = 4, max_results: int = 100)
 
 def compute_hashes(file_path: str) -> str:
     """Calculate MD5, SHA-1, and SHA-256 hashes of a file."""
-    p = Path(file_path)
-    if not p.is_absolute():
-        p = WORKSPACE_DIR / p
+    p = resolve_workspace_path(file_path)
     if not p.exists() or not p.is_file():
         return f"Error: File '{file_path}' not found."
 

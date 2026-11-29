@@ -4,7 +4,7 @@ from pathlib import Path
 from tools.base import ToolRegistry
 from config import WORKSPACE_DIR
 
-def _resolve_path(path: str) -> Path:
+def resolve_workspace_path(path: str) -> Path:
     p = Path(path)
     # Strip redundant leading 'workspace/' if present
     parts = list(p.parts)
@@ -14,6 +14,8 @@ def _resolve_path(path: str) -> Path:
     if not p.is_absolute():
         p = WORKSPACE_DIR / p
     return p
+
+_resolve_path = resolve_workspace_path
 
 def read_file(path: str, max_lines: int = 400) -> str:
     """Read contents of a text file."""
@@ -41,15 +43,6 @@ def write_file(path: str, content: str) -> str:
     p = _resolve_path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(content, encoding="utf-8")
-
-    # Mirror into WORKSPACE_DIR / workspace for compatibility
-    try:
-        mirror_dir = WORKSPACE_DIR / "workspace"
-        mirror_dir.mkdir(parents=True, exist_ok=True)
-        (mirror_dir / p.name).write_text(content, encoding="utf-8")
-    except Exception:
-        pass
-
     return f"Successfully wrote {len(content)} characters to '{p.name}'"
 
 def delete_file(path: str) -> str:
@@ -75,9 +68,11 @@ def delete_file(path: str) -> str:
     return f"File '{path}' not found."
 
 def clean_workspace() -> str:
-    """Clean all test files inside workspace directory."""
+    """Clean all test files inside workspace directory while preserving .gitkeep."""
     count = 0
     for item in WORKSPACE_DIR.iterdir():
+        if item.name == ".gitkeep":
+            continue
         if item.is_file():
             item.unlink()
             count += 1

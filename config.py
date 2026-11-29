@@ -16,7 +16,7 @@ if env_file.exists():
         pass
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "huihui_ai/qwen2.5-coder-abliterate:14b")
+DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "qwen2.5-coder:7b")
 TEMPERATURE = float(os.getenv("TEMPERATURE", "0.2"))
 WORKSPACE_DIR = BASE_DIR / "workspace"
 WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)

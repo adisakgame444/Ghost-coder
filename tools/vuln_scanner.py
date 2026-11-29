@@ -1,8 +1,7 @@
 import re
-from pathlib import Path
 from typing import List, Dict, Any
 from tools.base import ToolRegistry
-from config import WORKSPACE_DIR
+from tools.file_ops import resolve_workspace_path
 
 # Security audit rules for Static Application Security Testing (SAST)
 VULN_RULES: List[Dict[str, Any]] = [
@@ -74,14 +73,14 @@ VULN_RULES: List[Dict[str, Any]] = [
 def scan_vulnerabilities(target_path_or_code: str) -> str:
     """Scan source code or file for security vulnerabilities, OWASP Top 10 flaws, and hardcoded secrets."""
     content = target_path_or_code
-    p = Path(target_path_or_code)
-    if not p.is_absolute():
-        p = WORKSPACE_DIR / p
-    if p.exists() and p.is_file():
-        content = p.read_text(encoding="utf-8", errors="replace")
-        filename = p.name
-    else:
-        filename = "Input Code Snippet"
+    filename = "Input Code Snippet"
+    try:
+        p = resolve_workspace_path(target_path_or_code)
+        if p.exists() and p.is_file():
+            content = p.read_text(encoding="utf-8", errors="replace")
+            filename = p.name
+    except OSError:
+        pass
 
     lines = content.splitlines()
     findings = []

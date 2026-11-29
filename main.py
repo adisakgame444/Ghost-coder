@@ -3,7 +3,8 @@ import os
 from pathlib import Path
 
 # Enable ANSI colors in Windows CMD / PowerShell
-os.system('')
+if os.name == "nt":
+    os.system('')
 
 from config import DEFAULT_MODEL, OLLAMA_BASE_URL, WORKSPACE_DIR
 from providers.ollama_client import OllamaClient
@@ -27,6 +28,7 @@ def print_help():
     print(f"""
 {Colors.YELLOW}Commands:{Colors.RESET}
   {Colors.GREEN}/models{Colors.RESET}       List models available in local Ollama
+  {Colors.GREEN}/model <name>{Colors.RESET} Switch active Ollama model
   {Colors.GREEN}/tools{Colors.RESET}        List loaded Reverse Engineering & Code tools
   {Colors.GREEN}/clear{Colors.RESET}        Clear conversation memory
   {Colors.GREEN}/exit{Colors.RESET}         Quit Ghost-Coder
@@ -45,10 +47,11 @@ def main():
     registry = build_default_registry()
 
     # Check Ollama connection
+    local_models = []
     if not provider.is_available():
         print(f"{Colors.RED}[!] Warning: Ollama service is not running at {OLLAMA_BASE_URL}{Colors.RESET}")
         print(f"{Colors.YELLOW}    To start Ollama, run:{Colors.RESET} ollama serve")
-        print(f"{Colors.YELLOW}    To download model:{Colors.RESET} ollama run {DEFAULT_MODEL}\n")
+        print(f"{Colors.YELLOW}    To download model:{Colors.RESET} ollama pull {DEFAULT_MODEL}\n")
     else:
         local_models = provider.list_local_models()
         print(f"{Colors.GREEN}[✓] Connected to local Ollama!{Colors.RESET}")
