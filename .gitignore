@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+ENV/
+
+# Environment & Secrets
+.env
+
+# Database & Local Test Artifacts
+*.db
+*.sqlite3
+
+# Workspace generated files (keep folder via .gitkeep)
+workspace/*
+!workspace/.gitkeep
+
+# Training outputs & models
+outputs/
+ghost-coder-lora/
+*.gguf
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

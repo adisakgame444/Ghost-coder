@@ -1,0 +1,17 @@
+[
+  {
+    "instruction": "วิเคราะห์โค้ดต่อไปนี้ว่ามีช่องโหว่ความปลอดภัยอะไรบ้าง และเขียนโค้ดเวอร์ชันที่ปลอดภัยให้ดู",
+    "input": "import sqlite3\n\ndef get_user_profile(user_input):\n    conn = sqlite3.connect('app.db')\n    cursor = conn.cursor()\n    query = f\"SELECT * FROM users WHERE username = '{user_input}'\"\n    cursor.execute(query)\n    return cursor.fetchall()",
+    "output": "### การวิเคราะห์ช่องโหว่ความปลอดภัย:\n- **ประเภทช่องโหว่**: SQL Injection (CWE-89)\n- **ระดับความรุนแรง**: CRITICAL (วิกฤต)\n- **คำอธิบาย**: โค้ดใช้ f-string นำค่า `user_input` มาต่อสตริงเข้าไปใน SQL Query ตรงๆ ผู้โจมตีสามารถป้อนค่า เช่น `' OR 1=1 --` เพื่อดึงข้อมูลบัญชีผู้ใช้ทั้งหมด หรือเข้าสู่ระบบโดยไม่ต้องมีรหัสผ่าน\n\n### โค้ดเวอร์ชันที่แก้ไขแล้ว (Secure Version):\n```python\nimport sqlite3\n\ndef get_user_profile(user_input: str):\n    conn = sqlite3.connect('app.db')\n    cursor = conn.cursor()\n    # ใช้ Parameterized Query ป้องกัน SQL Injection 100%\n    query = \"SELECT * FROM users WHERE username = ?\"\n    cursor.execute(query, (user_input,))\n    return cursor.fetchall()\n```"
+  },
+  {
+    "instruction": "ตรวจสอบช่องโหว่และเสนอแนวทางแก้ไขสำหรับสคริปต์รันคำสั่งระบบนี้",
+    "input": "import subprocess\n\ndef ping_host(host_address):\n    return subprocess.run(f'ping -c 2 {host_address}', shell=True, capture_output=True, text=True).stdout",
+    "output": "### การวิเคราะห์ช่องโหว่ความปลอดภัย:\n- **ประเภทช่องโหว่**: OS Command Injection (CWE-78)\n- **ระดับความรุนแรง**: CRITICAL (วิกฤต)\n- **คำอธิบาย**: การใช้ `shell=True` ร่วมกับการต่อสตริง `host_address` ทำให้ผู้โจมตีสามารถแนบคำสั่งอื่น เช่น `127.0.0.1; whoami` หรือ `127.0.0.1 && cat /etc/passwd` เพื่อรันคำสั่งอะไรก็ได้บนเครื่องเซิร์ฟเวอร์\n\n### โค้ดเวอร์ชันที่แก้ไขแล้ว (Secure Version):\n```python\nimport subprocess\nimport ipaddress\n\ndef ping_host(host_address: str):\n    # ตรวจสอบว่าเป็น IP ที่ถูกต้องก่อน\n    try:\n        ipaddress.ip_address(host_address.strip())\n    except ValueError:\n        raise ValueError(\"Invalid IP address\")\n\n    # ส่งคำสั่งเป็น List และปิด shell=False\n    return subprocess.run(\n        ['ping', '-n', '2', host_address.strip()],\n        shell=False,\n        capture_output=True,\n        text=True,\n        timeout=5\n    ).stdout\n```"
+  },
+  {
+    "instruction": "ช่วยตรวจสอบความปลอดภัยของฟังก์ชันโหลดข้อมูลเซสชันต่อไปนี้",
+    "input": "import pickle\nimport base64\n\ndef load_session(cookie_payload):\n    raw_bytes = base64.b64decode(cookie_payload)\n    session_data = pickle.loads(raw_bytes)\n    return session_data",
+    "output": "### การวิเคราะห์ช่องโหว่ความปลอดภัย:\n- **ประเภทช่องโหว่**: Insecure Deserialization (CWE-502)\n- **ระดับความรุนแรง**: CRITICAL (วิกฤต)\n- **คำอธิบาย**: การใช้ `pickle.loads` กับข้อมูลที่มาจากผู้ใช้ (Cookie) เป็นอันตรายสูงสุด ผู้โจมตีสามารถสร้าง Payload โดยใช้ `__reduce__` ใน Python ส่งโค้ดมาสั่งยึดเซิร์ฟเวอร์ (RCE) ทันทีที่ Deserialize\n\n### โค้ดเวอร์ชันที่แก้ไขแล้ว (Secure Version):\n```python\nimport json\nimport base64\nimport hmac\nimport hashlib\n\nSECRET_KEY = b\"CHANGE_THIS_TO_STRONG_ENV_SECRET\"\n\ndef load_session(cookie_payload: str):\n    # ใช้ JSON แทน pickle และตรวจลายเซ็นดิจิทัล HMAC เสมอ\n    raw = base64.b64decode(cookie_payload).decode('utf-8')\n    data, signature = raw.rsplit('.', 1)\n    expected_sig = hmac.new(SECRET_KEY, data.encode(), hashlib.sha256).hexdigest()\n    if not hmac.compare_digest(signature, expected_sig):\n        raise ValueError(\"Session tampering detected!\")\n    return json.loads(data)\n```"
+  }
+]

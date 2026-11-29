@@ -1,0 +1,50 @@
+[
+  {
+    "cwe_id": "CWE-89",
+    "name": "Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')",
+    "severity": "CRITICAL",
+    "vulnerable_example": "cursor.execute(f'SELECT * FROM accounts WHERE id = {user_id}')",
+    "secure_example": "cursor.execute('SELECT * FROM accounts WHERE id = %s', (user_id,))",
+    "impact": "Data exfiltration, database tampering, full system takeover via SQL features."
+  },
+  {
+    "cwe_id": "CWE-78",
+    "name": "Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')",
+    "severity": "CRITICAL",
+    "vulnerable_example": "subprocess.run(f'nslookup {domain}', shell=True)",
+    "secure_example": "subprocess.run(['nslookup', domain], shell=False, check=True)",
+    "impact": "Arbitrary remote code execution (RCE) on the host operating system."
+  },
+  {
+    "cwe_id": "CWE-79",
+    "name": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
+    "severity": "HIGH",
+    "vulnerable_example": "element.innerHTML = 'Hello ' + userInput;",
+    "secure_example": "element.textContent = 'Hello ' + userInput;",
+    "impact": "Session hijacking, credential theft, CSRF attacks on user browser."
+  },
+  {
+    "cwe_id": "CWE-502",
+    "name": "Deserialization of Untrusted Data",
+    "severity": "CRITICAL",
+    "vulnerable_example": "data = pickle.loads(untrusted_payload)",
+    "secure_example": "data = json.loads(untrusted_payload)",
+    "impact": "Arbitrary code execution upon object reconstruction."
+  },
+  {
+    "cwe_id": "CWE-22",
+    "name": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+    "severity": "HIGH",
+    "vulnerable_example": "with open(f'/var/www/uploads/{filename}') as f: ...",
+    "secure_example": "safe_path = (UPLOAD_DIR / Path(filename).name).resolve()\\nif not safe_path.is_relative_to(UPLOAD_DIR): raise SecurityError()",
+    "impact": "Unauthorized file disclosure (e.g. /etc/passwd, configuration secrets)."
+  },
+  {
+    "cwe_id": "CWE-798",
+    "name": "Use of Hard-coded Credentials",
+    "severity": "HIGH",
+    "vulnerable_example": "JWT_SECRET = 'my_super_secret_key_12345'",
+    "secure_example": "JWT_SECRET = os.environ['JWT_SECRET']",
+    "impact": "Full bypass of authentication and token forgery."
+  }
+]

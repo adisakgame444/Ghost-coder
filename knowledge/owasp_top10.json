@@ -1,0 +1,64 @@
+[
+  {
+    "id": "A01:2021",
+    "name": "Broken Access Control",
+    "cwe": ["CWE-22", "CWE-285", "CWE-639", "CWE-862"],
+    "description": "Restrictions on what authenticated users are allowed to do are not properly enforced.",
+    "patterns": [
+      "IDOR / Direct object reference without user ownership check",
+      "Path traversal (e.g. open(user_filename))",
+      "Missing authorization decorators on sensitive routes"
+    ],
+    "remediation": "Deny by default, enforce record-level ownership checks (e.g., WHERE user_id = current_user.id), sanitize file paths with os.path.basename."
+  },
+  {
+    "id": "A02:2021",
+    "name": "Cryptographic Failures",
+    "cwe": ["CWE-259", "CWE-327", "CWE-330", "CWE-916"],
+    "description": "Sensitive data transmitted in clear text or weak cryptographic algorithms used.",
+    "patterns": [
+      "Using MD5 or SHA1 for password hashing",
+      "Hardcoded encryption keys or API tokens",
+      "Insecure random generator (random instead of secrets)",
+      "AES in ECB mode"
+    ],
+    "remediation": "Use Argon2id or bcrypt with strong work factor. Store secrets in environment variables. Use secrets.token_bytes() for security tokens. Use AES-GCM or ChaCha20-Poly1305."
+  },
+  {
+    "id": "A03:2021",
+    "name": "Injection",
+    "cwe": ["CWE-78", "CWE-79", "CWE-89", "CWE-94"],
+    "description": "User-supplied data is not validated, filtered, or sanitized by the application before execution.",
+    "patterns": [
+      "SQL Injection: f'SELECT * FROM users WHERE name = {user_input}'",
+      "Command Injection: os.system(f'ping {ip}') or subprocess.run(shell=True)",
+      "Code Injection: eval(), exec() on untrusted input",
+      "Template Injection / XSS"
+    ],
+    "remediation": "Always use parameterized queries (ORM / prepared statements). Avoid shell=True in subprocess; pass arguments as a list. Never use eval() or exec() with untrusted data."
+  },
+  {
+    "id": "A04:2021",
+    "name": "Insecure Design",
+    "cwe": ["CWE-209", "CWE-256", "CWE-502"],
+    "description": "Flaws related to architecture and design without security evaluation.",
+    "patterns": [
+      "Pickle / Insecure deserialization of untrusted payloads",
+      "Missing rate limiting on authentication endpoints",
+      "Exposing sensitive stack traces in production error messages"
+    ],
+    "remediation": "Use safe serializers like JSON or Protocol Buffers instead of pickle. Implement rate limiting on sensitive routes. Mask internal error messages."
+  },
+  {
+    "id": "A05:2021",
+    "name": "Security Misconfiguration",
+    "cwe": ["CWE-16", "CWE-215", "CWE-1004"],
+    "description": "Default credentials, unhardened permissions, or debugging modes left enabled.",
+    "patterns": [
+      "DEBUG = True in production settings",
+      "CORS allow origins set to wildcard '*' with credentials enabled",
+      "Default admin passwords or missing secret keys"
+    ],
+    "remediation": "Set DEBUG=False in production. Restrict CORS origins. Rotate secrets and ensure cookies have HttpOnly, Secure, and SameSite=Strict."
+  }
+]
