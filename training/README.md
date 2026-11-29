@@ -1,31 +1,31 @@
 # 🧠 Ghost-Coder Training & Intelligence Lab
 
-This directory contains the tools and datasets to fine-tune and augment Ghost-Coder into an elite cybersecurity AI.
+โฟลเดอร์นี้รวมเครื่องมือและชุดข้อมูลสำหรับทำ **Fine-Tuning (QLoRA)** เพื่อต่อยอด Ghost-Coder ให้เชี่ยวชาญด้านความปลอดภัยไซเบอร์มากยิ่งขึ้น
 
 ---
 
-## 📂 Contents
-- `sample_dataset.json`: High-quality pairs of Vulnerable Code <-> Deep Vulnerability Analysis (CWE) & Patched Code.
-- `dataset_builder.py`: Python utility to view or add new vulnerability training pairs.
-- `train_lora.py`: Complete QLoRA fine-tuning script optimized for your **NVIDIA RTX 4060 (8GB VRAM)** or **Google Colab (Free T4 GPU)**.
-- `Modelfile.template`: Ollama Modelfile to package your fine-tuned model directly into Ollama!
+## 📂 ไฟล์ภายในโฟลเดอร์
+- `sample_dataset.json`: ชุดข้อมูลตัวอย่างคู่ **โค้ดที่มีช่องโหว่ ↔ การวิเคราะห์ช่องโหว่ (CWE) และโค้ดที่แก้ไขแล้ว** ในรูปแบบ Alpaca
+- `dataset_builder.py`: สคริปต์ Python สำหรับดูจำนวนหรือเพิ่มตัวอย่างชุดข้อมูลใหม่ลงใน `sample_dataset.json`
+- `train_lora.py`: สคริปต์ QLoRA Fine-Tuning (4-bit ด้วย Unsloth / PEFT) รองรับการ์ดจอ **NVIDIA VRAM 8GB** (เช่น RTX 4060) หรือ **Google Colab (GPU T4 ฟรี)**
+- `Modelfile.template`: แม่แบบ Ollama Modelfile สำหรับนำโมเดลที่เทรนแล้วไปใช้งานใน Ollama
 
 ---
 
-## 🚀 How to Run Training (Zero Cost)
+## 🚀 วิธีรันการเทรน (ฟรี ไม่มีค่าใช้จ่าย)
 
-### Option A: On Your PC with RTX 4060
-1. Create a clean Python virtualenv and install Unsloth:
+### วิธีที่ 1: รันบนเครื่องของคุณเอง (GPU 8GB VRAM ขึ้นไป)
+1. สร้าง Python Virtual Environment ใหม่ แล้วติดตั้งไลบรารีที่จำเป็น:
    ```bash
    pip install unsloth "torch<2.6.0" "transformers>=4.45.0" datasets trl
    ```
-2. Run the training script:
+2. รันสคริปต์เทรน:
    ```bash
-   python train_lora.py
+   python training/train_lora.py
    ```
-   *(Training takes ~1-2 hours on your RTX 4060 and produces a custom LoRA adapter!)*
+   *(หลังเทรนเสร็จ ระบบจะบันทึก LoRA Adapter ไว้ในโฟลเดอร์ `ghost-coder-lora/`)*
 
-### Option B: Free on Google Colab (Zero local load)
-1. Open Google Colab (https://colab.research.google.com).
-2. Set Runtime to **GPU (T4 - Free)**.
-3. Upload `sample_dataset.json` and `train_lora.py`, then run!
+### วิธีที่ 2: รันฟรีบน Google Colab (ไม่ต้องใช้การ์ดจอเครื่องตัวเอง)
+1. เปิด [Google Colab](https://colab.research.google.com)
+2. เปลี่ยน Runtime เป็น **GPU (T4 - ฟรี)**
+3. อัปโหลดไฟล์ `sample_dataset.json` และ `train_lora.py` แล้วสั่งรันได้เลย
