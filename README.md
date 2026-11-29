@@ -86,11 +86,15 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-จากนั้นแก้ไขไฟล์ `.env` ให้ตรงกับโมเดลที่คุณดาวน์โหลดไว้ใน Ollama:
+จากนั้นแก้ไขไฟล์ `.env` ให้ตรงกับโมเดลที่คุณดาวน์โหลดไว้ใน Ollama และตั้งค่าความปลอดภัย:
 ```env
 OLLAMA_BASE_URL=http://localhost:11434
 DEFAULT_MODEL=huihui_ai/qwen2.5-coder-abliterate:14b
 TEMPERATURE=0.2
+
+# ระบบป้องกันความปลอดภัย (แนะนำให้เปิดไว้)
+CONFIRM_SHELL=true
+ALLOW_FILE_DELETE=false
 ```
 *(หากใช้รุ่น 7B ให้เปลี่ยน `DEFAULT_MODEL=qwen2.5-coder:7b` หรือถ้าไม่ได้ตั้งไว้ โปรแกรมจะเลือกโมเดลที่มีใน Ollama ให้อัตโนมัติ)*
 
@@ -169,7 +173,13 @@ Ghost-coder/
 
 ---
 
-## ⚠️ ข้อควรระวังด้านความปลอดภัย (Security Disclaimer)
+## 🛡️ ระบบป้องกันความปลอดภัยในตัว (Built-in Security Guards)
 
-- Tool `run_shell` สามารถรันคำสั่งบนเครื่องของคุณได้โดยตรง ควรใช้งานในสภาพแวดล้อมที่ควบคุมได้หรือโฟลเดอร์ทดลองเท่านั้น และตรวจสอบคำสั่งที่ Agent สร้างขึ้นเสมอ
-- โปรเจกต์นี้พัฒนาขึ้นเพื่อการเรียนรู้ การตรวจสอบความปลอดภัย (Authorized Security Auditing) และการวิเคราะห์โค้ดเท่านั้น
+Ghost-Coder มีระบบป้องกันหลายชั้นเปิดใช้งานไว้เป็นค่าเริ่มต้นเพื่อไม่ให้ AI ลบหรือแก้ไขไฟล์สำคัญในเครื่องของคุณ:
+
+- **Workspace Path Jail**: จำกัดการอ่าน เขียน วิเคราะห์ และลบไฟล์ทั้งหมดให้อยู่ภายในโฟลเดอร์ `workspace/` เท่านั้น (บล็อก `../` และ path นอกโฟลเดอร์)
+- **File Deletion Protection (`ALLOW_FILE_DELETE=false`)**: ปิดไม่ให้ AI ลบไฟล์ผ่าน `delete_file` / `clean_workspace` รวมถึงบล็อกการรันสคริปต์ Python ที่มีคำสั่งลบไฟล์ (`os.remove`, `shutil.rmtree`, `.unlink()`) โดยอัตโนมัติ *(หากต้องการเปิดใช้ให้ตั้ง `ALLOW_FILE_DELETE=true` ใน `.env` ซึ่งจะยังคงถามยืนยัน `[y/N]` ก่อนลบ)*
+- **Shell Command Guard**: บล็อกคำสั่งลบไฟล์หรือคำสั่งทำลายระบบใน `run_shell` ทันที (`del`, `rm`, `rmdir`, `Remove-Item`, `format`, `shutdown`, `reg delete`, `..` ฯลฯ)
+- **Interactive Confirmation (`CONFIRM_SHELL=true`)**: ถามยืนยัน `[y/N]` พร้อมแสดงคำสั่งเต็มทุกครั้งก่อนรัน `run_shell` *(สามารถตั้ง `CONFIRM_SHELL=false` ใน `.env` หากต้องการให้รันอัตโนมัติ)*
+
+> **ข้อควรระวังเพิ่มเติม:** หากต้องการวิเคราะห์ไฟล์แปลกปลอมหรือมัลแวร์จริง แนะนำให้รัน Ghost-Coder ภายใน VM (VirtualBox/VMware), Windows Sandbox หรือ Docker และโปรเจกต์นี้พัฒนาขึ้นเพื่อการเรียนรู้และการตรวจสอบความปลอดภัยที่ได้รับอนุญาตเท่านั้น

@@ -74,13 +74,16 @@ def scan_vulnerabilities(target_path_or_code: str) -> str:
     """Scan source code or file for security vulnerabilities, OWASP Top 10 flaws, and hardcoded secrets."""
     content = target_path_or_code
     filename = "Input Code Snippet"
-    try:
-        p = resolve_workspace_path(target_path_or_code)
-        if p.exists() and p.is_file():
-            content = p.read_text(encoding="utf-8", errors="replace")
-            filename = p.name
-    except OSError:
-        pass
+    if "\n" not in target_path_or_code and len(target_path_or_code) < 260:
+        try:
+            p = resolve_workspace_path(target_path_or_code)
+            if p.exists() and p.is_file():
+                content = p.read_text(encoding="utf-8", errors="replace")
+                filename = p.name
+        except PermissionError as e:
+            return f"[Security Guard]: {e}"
+        except OSError:
+            pass
 
     lines = content.splitlines()
     findings = []

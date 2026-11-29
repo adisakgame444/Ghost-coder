@@ -7,12 +7,15 @@ from tools.file_ops import resolve_workspace_path
 def deobfuscate_javascript(content_or_path: str) -> str:
     """De-obfuscate JavaScript strings (hex, unicode, base64) and format basic structure."""
     text = content_or_path
-    try:
-        p = resolve_workspace_path(content_or_path)
-        if p.exists() and p.is_file():
-            text = p.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        pass
+    if "\n" not in content_or_path and len(content_or_path) < 260:
+        try:
+            p = resolve_workspace_path(content_or_path)
+            if p.exists() and p.is_file():
+                text = p.read_text(encoding="utf-8", errors="replace")
+        except PermissionError as e:
+            return f"[Security Guard]: {e}"
+        except OSError:
+            pass
 
     # 1. Decode hex escapes: \x41 -> A
     def replace_hex(match):
@@ -53,12 +56,15 @@ def deobfuscate_javascript(content_or_path: str) -> str:
 def inspect_python_ast(code_or_path: str) -> str:
     """Inspect Python code AST to extract imports, function names, classes, and strings."""
     text = code_or_path
-    try:
-        p = resolve_workspace_path(code_or_path)
-        if p.exists() and p.is_file():
-            text = p.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        pass
+    if "\n" not in code_or_path and len(code_or_path) < 260:
+        try:
+            p = resolve_workspace_path(code_or_path)
+            if p.exists() and p.is_file():
+                text = p.read_text(encoding="utf-8", errors="replace")
+        except PermissionError as e:
+            return f"[Security Guard]: {e}"
+        except OSError:
+            pass
 
     try:
         tree = ast.parse(text)

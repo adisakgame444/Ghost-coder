@@ -17,7 +17,10 @@ def compute_entropy(data: bytes) -> float:
 
 def analyze_binary(file_path: str) -> str:
     """Analyze a binary file (PE Windows .exe/.dll or ELF Linux) to extract architecture, sections, and entropy."""
-    p = resolve_workspace_path(file_path)
+    try:
+        p = resolve_workspace_path(file_path)
+    except PermissionError as e:
+        return f"[Security Guard]: {e}"
     if not p.exists() or not p.is_file():
         return f"Error: Binary file '{file_path}' not found."
 
@@ -68,7 +71,10 @@ def analyze_binary(file_path: str) -> str:
 
 def extract_strings(file_path: str, min_length: int = 4, max_results: int = 100) -> str:
     """Extract printable ASCII and Unicode strings from a binary file."""
-    p = resolve_workspace_path(file_path)
+    try:
+        p = resolve_workspace_path(file_path)
+    except PermissionError as e:
+        return f"[Security Guard]: {e}"
     if not p.exists() or not p.is_file():
         return f"Error: File '{file_path}' not found."
 
@@ -102,7 +108,10 @@ def extract_strings(file_path: str, min_length: int = 4, max_results: int = 100)
 
 def compute_hashes(file_path: str) -> str:
     """Calculate MD5, SHA-1, and SHA-256 hashes of a file."""
-    p = resolve_workspace_path(file_path)
+    try:
+        p = resolve_workspace_path(file_path)
+    except PermissionError as e:
+        return f"[Security Guard]: {e}"
     if not p.exists() or not p.is_file():
         return f"Error: File '{file_path}' not found."
 

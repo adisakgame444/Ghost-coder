@@ -6,7 +6,7 @@ from pathlib import Path
 if os.name == "nt":
     os.system('')
 
-from config import DEFAULT_MODEL, OLLAMA_BASE_URL, WORKSPACE_DIR
+from config import DEFAULT_MODEL, OLLAMA_BASE_URL, WORKSPACE_DIR, CONFIRM_SHELL, ALLOW_FILE_DELETE
 from providers.ollama_client import OllamaClient
 from tools import build_default_registry
 from agent.core import GhostCoderAgent, Colors
@@ -21,6 +21,7 @@ BANNER = f"""
 ║   ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚══════╝   ╚═╝                             ║
 ╚═══════════════════════════════════════════════════════════════════════╝{Colors.RESET}
   Workspace : {Colors.YELLOW}{WORKSPACE_DIR}{Colors.RESET}
+  Safety    : {Colors.GREEN}Workspace Jail ON{Colors.RESET} | {Colors.GREEN if CONFIRM_SHELL else Colors.YELLOW}Shell Confirm {'ON' if CONFIRM_SHELL else 'OFF'}{Colors.RESET} | {Colors.GREEN if not ALLOW_FILE_DELETE else Colors.YELLOW}File Delete {'BLOCKED' if not ALLOW_FILE_DELETE else 'CONFIRM'}{Colors.RESET}
   Commands  : {Colors.GREEN}/help, /models, /tools, /clear, /exit{Colors.RESET}
 """
 
