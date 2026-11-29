@@ -7,7 +7,7 @@ Autonomous AI Agent สำหรับงาน **Security Auditing, Vulnerabili
 
 ## ✨ ความสามารถหลัก (Key Features)
 
-- **Local LLM via Ollama**: เชื่อมต่อโมเดลรันในเครื่องผ่าน Ollama (เช่น `qwen2.5-coder:7b` หรือโมเดลอื่นที่รองรับ) ใช้เพียง Python Standard Library
+- **Local & Uncensored LLM via Ollama**: เชื่อมต่อโมเดลรันในเครื่องผ่าน Ollama แนะนำโมเดล **14B แบบ Uncensored (`huihui_ai/qwen2.5-coder-abliterate:14b`)** สำหรับงาน Security Audit / Reverse Engineering เต็มรูปแบบ หรือรุ่นเบา `qwen2.5-coder:7b` ใช้เพียง Python Standard Library
 - **Autonomous ReAct Agent Loop**: คิด วางแผน เรียกใช้เครื่องมือ เขียนสคริปต์ ทดสอบรัน และแก้บั๊กเองอัตโนมัติ (Self-Healing) พร้อมระบบป้องกันการวนลูปและตรวจสอบผลการรัน (Verification Guard)
 - **Static Vulnerability Scanner (SAST)**: สแกนโค้ดหาช่องโหว่ SQL Injection, Command Injection (`shell=True`), `eval`/`exec`, `pickle`, Hardcoded Secrets, DOM XSS และ Weak Hashing
 - **Binary & PE/ELF Analyzer**: วิเคราะห์ไฟล์ `.exe`, `.dll`, Linux ELF, คำนวณ Shannon Entropy (ตรวจหาไฟล์แพ็ก/เข้ารหัส), ดึง ASCII Strings และคำนวณ MD5 / SHA-1 / SHA-256
@@ -24,8 +24,8 @@ Autonomous AI Agent สำหรับงาน **Security Auditing, Vulnerabili
 - **Git**: สำหรับโคลนโปรเจกต์
 - **Ollama**: สำหรับรัน Local LLM ([ดาวน์โหลด Ollama](https://ollama.com/download))
 - **RAM / VRAM แนะนำ**:
-  - โมเดล `7b` (เช่น `qwen2.5-coder:7b`): ใช้ VRAM ~5–6 GB หรือ RAM 16 GB+
-  - โมเดล `14b`: ใช้ VRAM ~10–12 GB หรือ RAM 24 GB+
+  - โมเดล **14B Uncensored** (`huihui_ai/qwen2.5-coder-abliterate:14b` — แนะนำหลัก): ใช้ VRAM ~10–12 GB หรือการ์ดจอ 8 GB + RAM 16–32 GB (Ollama จะ offload ส่วนเกินไปใช้ RAM ให้อัตโนมัติ)
+  - โมเดล **7B** (`qwen2.5-coder:7b` — ทางเลือกเครื่องสเปกกลาง): ใช้ VRAM ~5–6 GB หรือ RAM 16 GB+
 
 ---
 
@@ -33,7 +33,14 @@ Autonomous AI Agent สำหรับงาน **Security Auditing, Vulnerabili
 
 ### ขั้นตอนที่ 1: ติดตั้ง Ollama และโหลดโมเดล
 1. ดาวน์โหลดและติดตั้ง Ollama จาก https://ollama.com/download
-2. เปิด Terminal / PowerShell แล้วดาวน์โหลดโมเดลแนะนำ:
+2. เปิด Terminal / PowerShell แล้วดาวน์โหลดโมเดลที่ต้องการ:
+
+   **ตัวแนะนำหลัก — 14B Uncensored (เหมาะกับงาน Security / RE เต็มรูปแบบ ไม่ติดการปฏิเสธคำสั่ง):**
+   ```bash
+   ollama pull huihui_ai/qwen2.5-coder-abliterate:14b
+   ```
+
+   **ตัวทางเลือก — 7B (เบากว่า รันลื่นบนการ์ดจอ VRAM 6–8 GB):**
    ```bash
    ollama pull qwen2.5-coder:7b
    ```
@@ -82,9 +89,10 @@ cp .env.example .env
 จากนั้นแก้ไขไฟล์ `.env` ให้ตรงกับโมเดลที่คุณดาวน์โหลดไว้ใน Ollama:
 ```env
 OLLAMA_BASE_URL=http://localhost:11434
-DEFAULT_MODEL=qwen2.5-coder:7b
+DEFAULT_MODEL=huihui_ai/qwen2.5-coder-abliterate:14b
 TEMPERATURE=0.2
 ```
+*(หากใช้รุ่น 7B ให้เปลี่ยน `DEFAULT_MODEL=qwen2.5-coder:7b` หรือถ้าไม่ได้ตั้งไว้ โปรแกรมจะเลือกโมเดลที่มีใน Ollama ให้อัตโนมัติ)*
 
 ---
 
@@ -103,7 +111,7 @@ python main.py
 |---|---|
 | `/help` | แสดงวิธีใช้และตัวอย่างคำสั่ง |
 | `/models` | แสดงรายชื่อโมเดลทั้งหมดที่มีใน Ollama เครื่องนี้ |
-| `/model <ชื่อโมเดล>` | สลับโมเดลที่ใช้งานอยู่ทันที เช่น `/model qwen2.5-coder:7b` |
+| `/model <ชื่อโมเดล>` | สลับโมเดลที่ใช้งานอยู่ทันที เช่น `/model huihui_ai/qwen2.5-coder-abliterate:14b` หรือ `/model qwen2.5-coder:7b` |
 | `/tools` | แสดงรายการเครื่องมือทั้งหมดที่ Agent เรียกใช้ได้ |
 | `/clear` | ล้างประวัติการสนทนา (เริ่มบริบทใหม่) |
 | `/exit` | ออกจากโปรแกรม |
@@ -155,9 +163,9 @@ Ghost-coder/
 - **ขึ้นเตือน `Ollama service is not running`**:
   ตรวจสอบว่าเปิดโปรแกรม Ollama หรือรัน `ollama serve` แล้ว และพอร์ต `11434` ไม่ถูกบล็อก
 - **ขึ้นข้อความว่าไม่มีโมเดล (`Available models: None`)**:
-  รัน `ollama pull qwen2.5-coder:7b` เพื่อดาวน์โหลดโมเดลก่อนเริ่มใช้งาน
+  รัน `ollama pull huihui_ai/qwen2.5-coder-abliterate:14b` (หรือ `ollama pull qwen2.5-coder:7b`) เพื่อดาวน์โหลดโมเดลก่อนเริ่มใช้งาน
 - **เครื่องตอบช้าหรือ RAM/VRAM ไม่พอ**:
-  สลับไปใช้โมเดลขนาดเล็กลง เช่น `qwen2.5-coder:3b` หรือ `qwen2.5-coder:1.5b` แล้วตั้งค่าใน `.env` หรือใช้คำสั่ง `/model`
+  สลับจากรุ่น 14B ไปใช้รุ่นเบากว่า เช่น `qwen2.5-coder:7b` หรือ `qwen2.5-coder:3b` แล้วตั้งค่าใน `.env` หรือใช้คำสั่ง `/model`
 
 ---
 
